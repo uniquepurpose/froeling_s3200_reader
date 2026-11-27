@@ -1,0 +1,13 @@
+# /etc/default/froeling   (chmod 600 – enthält das MQTT-Passwort)
+
+# Port am besten über by-id (ls -l /dev/serial/by-id/), dann ändert sich nichts,
+# wenn ein zweiter USB-Seriell-Adapter dazukommt.
+FROELING_ARGS="-v -q -p /dev/ttyUSB0 -b 9600 -i 30 --mqtt-topic froeling --ha-discovery --json /run/froeling/froeling.json --setup /var/lib/froeling/setup.json"
+
+# MQTT-Broker (z.B. Mosquitto-Add-on von Home Assistant)
+FROELING_MQTT_HOST=mqtt-server:1883
+FROELING_MQTT_USER=mqtt-username
+FROELING_MQTT_PASS=mqtt-password
+
+# Optional, nur wenn eine lokale Historie gewünscht ist (schreibt alle 5 min auf die SD):
+#   --csv /var/lib/froeling/froeling.csv --csv-interval 300
