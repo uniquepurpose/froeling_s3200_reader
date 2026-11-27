@@ -1,0 +1,53 @@
+# /etc/systemd/system/froeling.service
+[Unit]
+Description=Fröling S3200 auslesen (RS232 -> MQTT/Home Assistant)
+Documentation=file:///usr/local/bin/froeling.py
+Wants=network-online.target
+After=network-online.target
+# nie endgültig aufgeben, auch wenn der USB-Adapter mal länger fehlt
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/froeling
+ExecStart=/usr/bin/python3 /usr/local/bin/froeling.py $FROELING_ARGS
+Restart=always
+RestartSec=15
+TimeoutStopSec=15
+KillSignal=SIGTERM
+
+# Arbeitsverzeichnisse: /run/froeling (RAM) und /var/lib/froeling (SD)
+RuntimeDirectory=froeling
+StateDirectory=froeling
+WorkingDirectory=/var/lib/froeling
+
+# Pi 1B: nicht mehr RAM als nötig, Heizungs-Timing hat Vorrang vor apt & Co.
+MemoryMax=96M
+Nice=-5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=2
+
+# Härtung – läuft als root, darf aber nur das, was es braucht
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+# nur serielle USB-Adapter (FTDI/PL2303/CH340 = ttyUSB, CDC = ttyACM)
+DevicePolicy=closed
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+
+[Install]
+WantedBy=multi-user.target
